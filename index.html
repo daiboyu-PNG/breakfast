@@ -1,0 +1,1558 @@
+<html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>汉堡快餐店 - 在线订餐</title>
+  <!-- Tailwind CSS v3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <!-- AOS - Animate On Scroll -->
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#557937',
+            secondary: '#FFA149',
+            dark: '#373B2F',
+            light: '#F5F5F5',
+            accent: '#FFD166',
+            'bg-gray-200': '#557937'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .text-shadow {
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+      .card-hover {
+        @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
+      }
+      .btn-primary {
+        @apply bg-primary text-white px-4 py-2 rounded-full hover:bg-secondary transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50;
+      }
+      .btn-secondary {
+        @apply bg-white text-primary border border-primary px-4 py-2 rounded-full hover:bg-light transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50;
+      }
+      .input-primary {
+        @apply border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent;
+      }
+      .badge {
+        @apply absolute -top-2 -right-2 bg-primary text-white text-xs rounded-full w-5 h-5 flex items-center justify-center;
+      }
+      .drawer {
+        transform: translateX(100%);
+        transition: transform 0.3s ease-in-out;
+      }
+      .drawer.open {
+        transform: translateX(0);
+      }
+      .countdown {
+        @apply font-mono text-lg font-bold text-primary;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light font-sans text-dark">
+  <!-- 顶部导航栏 -->
+  <header class="bg-white shadow-md sticky top-0 z-50">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center">
+        <h1 class="text-2xl font-bold text-primary">
+          <i class="fa fa-cutlery mr-2"></i>乖乖汉堡快餐店
+        </h1>
+      </div>
+      
+      <div class="flex items-center space-x-4">
+        <button id="cart-button" class="relative p-2 rounded-full hover:bg-gray-100 transition-colors">
+          <i class="fa fa-shopping-cart text-xl"></i>
+          <span id="cart-count" class="badge">0</span>
+        </button>
+        <button id="user-button" class="p-2 rounded-full hover:bg-gray-100 transition-colors">
+          <i class="fa fa-user text-xl"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="container mx-auto px-4 py-6">
+    <!-- 英雄区 -->
+    <section class="relative rounded-2xl overflow-hidden mb-8" data-aos="fade-up">
+      <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/7336f94f89a846679bba8a784b3a8b3c~tplv-a9rns2rl98-image.image?rcl=20250922155240777E2CA375183D6CC390&amp;rk3s=8e244e95&amp;rrcfp=2609e108&amp;x-expires=1759132365&amp;x-signature=yIb2ntHbmKduFsKe%2F5AXh0MrqZA%3D" alt="汉堡套餐" class="w-full h-[280px] object-cover">
+      <div class="absolute inset-0 z-20 flex flex-col justify-center items-center text-white text-center px-4">
+        <h2 class="text-4xl font-bold mb-4" style="font-size: 36px;">美味快餐 急速送达</h2>
+        <p class="text-xl mb-6 max-w-md">新鲜食材，现点现做，30分钟内送达您的手中</p>
+        <button class="btn-primary px-8 py-3 text-lg">立即订餐</button>
+      </div>
+    </section>
+
+    <!-- 菜单分类 -->
+    <section class="mb-8" data-aos="fade-up" data-aos-delay="100">
+      <div class="flex overflow-x-auto pb-2 space-x-2">
+        <button class="category-btn active whitespace-nowrap px-6 py-2 rounded-full bg-primary text-white" data-category="all">
+          全部
+        </button>
+        <button class="category-btn whitespace-nowrap px-6 py-2 rounded-full bg-gray-200 hover:bg-gray-300" data-category="burger">
+          汉堡
+        </button>
+        <button class="category-btn whitespace-nowrap px-6 py-2 rounded-full bg-gray-200 hover:bg-gray-300" data-category="pizza">
+          披萨
+        </button>
+        <button class="category-btn whitespace-nowrap px-6 py-2 rounded-full bg-gray-200 hover:bg-gray-300" data-category="snack">
+          小食
+        </button>
+        <button class="category-btn whitespace-nowrap px-6 py-2 rounded-full bg-gray-200 hover:bg-gray-300" data-category="drink">
+          饮料
+        </button>
+      </div>
+    </section>
+
+    <!-- 菜单列表 -->
+    <section class="mb-12" data-aos="fade-up" data-aos-delay="200">
+      <div id="menu-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <!-- 菜单项将通过JavaScript动态生成 -->
+      </div>
+    </section>
+
+    <!-- 地址和时间选择 -->
+    <section id="checkout-section" class="hidden bg-white rounded-2xl shadow-lg p-6 mb-12" data-aos="fade-up">
+      <h2 class="text-2xl font-bold mb-6">确认订单</h2>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- 地址选择 -->
+        <div>
+          <h3 class="text-lg font-semibold mb-4">配送地址</h3>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">收货人</label>
+              <input type="text" id="recipient-name" class="input-primary w-full" placeholder="请输入收货人姓名">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">联系电话</label>
+              <input type="tel" id="recipient-phone" class="input-primary w-full" placeholder="请输入联系电话">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">详细地址</label>
+              <textarea id="recipient-address" class="input-primary w-full" rows="3" placeholder="请输入详细配送地址"></textarea>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 时间选择 -->
+        <div>
+          <h3 class="text-lg font-semibold mb-4">配送时间</h3>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">选择日期</label>
+              <input type="date" id="delivery-date" class="input-primary w-full">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">选择时间</label>
+              <select id="delivery-time" class="input-primary w-full">
+                <option value="">请选择配送时间</option>
+                <option value="asap">尽快送达</option>
+                <option value="11:00-11:30">11:00-11:30</option>
+                <option value="11:30-12:00">11:30-12:00</option>
+                <option value="12:00-12:30">12:00-12:30</option>
+                <option value="12:30-13:00">12:30-13:00</option>
+                <option value="18:00-18:30">18:00-18:30</option>
+                <option value="18:30-19:00">18:30-19:00</option>
+                <option value="19:00-19:30">19:00-19:30</option>
+                <option value="19:30-20:00">19:30-20:00</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">备注信息</label>
+              <textarea id="order-notes" class="input-primary w-full" rows="3" placeholder="请输入备注信息（选填）"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="mt-6 flex justify-end">
+        <button id="confirm-order-btn" class="btn-primary px-8 py-3 text-lg">确认订单</button>
+      </div>
+    </section>
+
+    <!-- 订单确认倒计时 -->
+    <section id="countdown-section" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+      <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4" data-aos="zoom-in">
+        <div class="text-center">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 mb-4">
+            <i class="fa fa-check text-green-500 text-2xl"></i>
+          </div>
+          <h2 class="text-2xl font-bold mb-2">订单提交成功！</h2>
+          <p class="text-gray-600 mb-6">您的订单已成功提交，我们将尽快为您配送</p>
+          
+          <div class="bg-light rounded-lg p-4 mb-6">
+            <p class="text-gray-700 mb-2">订单将在 <span id="countdown-timer" class="countdown">15:00</span> 后自动确认</p>
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+              <div id="countdown-progress" class="bg-primary h-2.5 rounded-full" style="width: 100%"></div>
+            </div>
+          </div>
+          
+          <div class="flex space-x-4">
+            <button id="cancel-order-btn" class="btn-secondary flex-1">取消订单</button>
+            <button id="view-order-btn" class="btn-primary flex-1">查看订单</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 订单详情弹窗 -->
+    <section id="order-detail-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+      <div class="bg-white rounded-2xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto" data-aos="zoom-in">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-2xl font-bold">订单详情</h2>
+          <button id="close-order-detail-btn" class="p-2 rounded-full hover:bg-gray-100">
+            <i class="fa fa-times"></i>
+          </button>
+        </div>
+        
+        <div class="mb-6">
+          <div class="flex justify-between items-center border-b pb-3 mb-3">
+            <span class="text-gray-600">订单编号</span>
+            <span id="order-number" class="font-semibold">HD20250722123456</span>
+          </div>
+          <div class="flex justify-between items-center border-b pb-3 mb-3">
+            <span class="text-gray-600">下单时间</span>
+            <span id="order-time" class="font-semibold">2025-07-22 12:34:56</span>
+          </div>
+          <div class="flex justify-between items-center border-b pb-3 mb-3">
+            <span class="text-gray-600">订单状态</span>
+            <span id="order-status" class="font-semibold text-primary">待确认</span>
+          </div>
+        </div>
+        
+        <div class="mb-6">
+          <h3 class="text-lg font-semibold mb-3">收货信息</h3>
+          <div class="bg-light rounded-lg p-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <p class="text-gray-600 mb-1">收货人</p>
+                <p id="detail-recipient-name" class="font-medium">-</p>
+              </div>
+              <div>
+                <p class="text-gray-600 mb-1">联系电话</p>
+                <p id="detail-recipient-phone" class="font-medium">-</p>
+              </div>
+              <div class="md:col-span-2">
+                <p class="text-gray-600 mb-1">详细地址</p>
+                <p id="detail-recipient-address" class="font-medium">-</p>
+              </div>
+              <div>
+                <p class="text-gray-600 mb-1">配送时间</p>
+                <p id="detail-delivery-time" class="font-medium">-</p>
+              </div>
+              <div>
+                <p class="text-gray-600 mb-1">备注信息</p>
+                <p id="detail-order-notes" class="font-medium">-</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="mb-6">
+          <h3 class="text-lg font-semibold mb-3">商品信息</h3>
+          <div id="detail-order-items" class="bg-light rounded-lg p-4 space-y-4">
+            <!-- 订单商品将通过JavaScript动态生成 -->
+          </div>
+        </div>
+        
+        <div class="mb-6">
+          <h3 class="text-lg font-semibold mb-3">金额明细</h3>
+          <div class="bg-light rounded-lg p-4">
+            <div class="flex justify-between mb-2">
+              <span>商品总价</span>
+              <span id="detail-subtotal">¥0.00</span>
+            </div>
+            <div class="flex justify-between mb-2">
+              <span>配送费</span>
+              <span id="detail-delivery-fee">¥0.00</span>
+            </div>
+            <div class="flex justify-between font-bold text-lg mt-4">
+              <span>总计</span>
+              <span id="detail-total">¥0.00</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="flex justify-end space-x-4">
+          <button id="contact-service-btn" class="btn-secondary">联系客服</button>
+          <button id="track-order-btn" class="btn-primary">追踪订单</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 购物车抽屉 -->
+  <div id="cart-drawer" class="drawer fixed top-0 right-0 h-full w-full sm:w-96 bg-white shadow-xl z-50 flex flex-col">
+    <div class="p-4 border-b flex justify-between items-center">
+      <h2 class="text-xl font-bold">购物车</h2>
+      <button id="close-cart-btn" class="p-2 rounded-full hover:bg-gray-100">
+        <i class="fa fa-times"></i>
+      </button>
+    </div>
+    
+    <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-4">
+      <!-- 购物车为空状态 -->
+      <div id="empty-cart" class="flex flex-col items-center justify-center h-full">
+        <i class="fa fa-shopping-cart text-gray-300 text-5xl mb-4"></i>
+        <p class="text-gray-500">购物车还是空的</p>
+        <button id="start-shopping-btn" class="btn-primary mt-4">开始购物</button>
+      </div>
+      
+      <!-- 购物车商品列表 -->
+      <div id="cart-list" class="hidden space-y-4">
+        <!-- 购物车商品将通过JavaScript动态生成 -->
+      </div>
+    </div>
+    
+    <div id="cart-summary" class="hidden p-4 border-t">
+      <div class="flex justify-between mb-2">
+        <span>商品总价</span>
+        <span id="subtotal">¥0.00</span>
+      </div>
+      <div class="flex justify-between mb-2">
+        <span>配送费</span>
+        <span id="delivery-fee">¥0.00</span>
+      </div>
+      <div class="flex justify-between font-bold text-lg mt-4">
+        <span>总计</span>
+        <span id="total">¥0.00</span>
+      </div>
+      <button id="checkout-btn" class="btn-primary w-full mt-4 py-3">去结算</button>
+    </div>
+  </div>
+
+  <!-- 用户中心抽屉 -->
+  <div id="user-drawer" class="drawer fixed top-0 right-0 h-full w-full sm:w-96 bg-white shadow-xl z-50 flex flex-col">
+    <div class="p-4 border-b flex justify-between items-center">
+      <h2 class="text-xl font-bold">个人中心</h2>
+      <button id="close-user-btn" class="p-2 rounded-full hover:bg-gray-100">
+        <i class="fa fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="flex-1 overflow-y-auto p-4">
+      <!-- 未登录状态 -->
+      <div id="user-not-logged-in" class="text-center py-8">
+        <i class="fa fa-user-circle text-6xl text-gray-300 mb-4"></i>
+        <p class="text-gray-500">请先登录</p>
+        <button id="login-btn" class="btn-primary mt-4">登录 / 注册</button>
+      </div>
+      
+      <!-- 已登录状态 -->
+      <div id="user-logged-in" class="hidden">
+        <div class="text-center py-4">
+          <div class="relative inline-block">
+            <img id="user-avatar" src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/2f68ebe220ee45c9b68b749951e04932~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260215173934D604922F40BE6E3E257E&rrcfp=f06b921b&x-expires=1773740444&x-signature=S4pn80M8G6U%2BBPFn0tzvyjp3OP0%3D" alt="用户头像" class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md">
+            <button id="change-avatar-btn" class="absolute bottom-0 right-0 bg-primary text-white rounded-full w-8 h-8 flex items-center justify-center">
+              <i class="fa fa-camera"></i>
+            </button>
+            <input type="file" id="avatar-input" class="hidden" accept="image/*">
+          </div>
+          <h3 id="user-nickname" class="text-xl font-semibold mt-4">用户名</h3>
+          <p id="user-phone" class="text-gray-500">195****6652</p>
+          <button id="change-nickname-btn" class="text-primary text-sm mt-2">修改昵称</button>
+        </div>
+        
+        <div class="mt-8 space-y-4">
+          <button id="my-orders-btn" class="w-full flex items-center p-3 rounded-lg hover:bg-gray-100 text-left">
+            <i class="fa fa-list-alt w-6 text-primary"></i>
+            <span>我的订单</span>
+          </button>
+          <button id="my-favorites-btn" class="w-full flex items-center p-3 rounded-lg hover:bg-gray-100 text-left">
+            <i class="fa fa-heart w-6 text-primary"></i>
+            <span>我的收藏</span>
+          </button>
+          <button id="my-addresses-btn" class="w-full flex items-center p-3 rounded-lg hover:bg-gray-100 text-left">
+            <i class="fa fa-map-marker w-6 text-primary"></i>
+            <span>收货地址</span>
+          </button>
+          <button id="my-settings-btn" class="w-full flex items-center p-3 rounded-lg hover:bg-gray-100 text-left">
+            <i class="fa fa-cog w-6 text-primary"></i>
+            <span>设置</span>
+          </button>
+          <button id="logout-btn" class="w-full flex items-center p-3 rounded-lg hover:bg-gray-100 text-left">
+            <i class="fa fa-sign-out w-6 text-primary"></i>
+            <span>退出登录</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 登录弹窗 -->
+  <div id="login-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+    <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4" data-aos="zoom-in">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold">登录 / 注册</h2>
+        <button id="close-login-modal-btn" class="p-2 rounded-full hover:bg-gray-100">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+      
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">手机号</label>
+          <input type="tel" id="login-phone" class="input-primary w-full" placeholder="请输入手机号">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">密码</label>
+          <input type="password" id="login-password" class="input-primary w-full" placeholder="请输入密码">
+        </div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <input type="checkbox" id="remember-me" class="mr-2">
+            <label for="remember-me" class="text-sm text-gray-600">记住我</label>
+          </div>
+          <a href="#" class="text-sm text-primary">忘记密码？</a>
+        </div>
+        <button id="do-login-btn" class="btn-primary w-full py-3">登录</button>
+        <button id="do-register-btn" class="btn-secondary w-full py-3">注册</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 修改昵称弹窗 -->
+  <div id="change-nickname-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+    <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4" data-aos="zoom-in">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold">修改昵称</h2>
+        <button id="close-change-nickname-modal-btn" class="p-2 rounded-full hover:bg-gray-100">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+      
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">新昵称</label>
+          <input type="text" id="new-nickname" class="input-primary w-full" placeholder="请输入新昵称">
+        </div>
+        <button id="confirm-change-nickname-btn" class="btn-primary w-full py-3">确认修改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 内容详情弹窗 -->
+  <div id="content-detail-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+    <div class="bg-white rounded-2xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto" data-aos="zoom-in">
+      <div class="flex justify-between items-center mb-6">
+        <h2 id="content-detail-title" class="text-2xl font-bold">标题</h2>
+        <button id="close-content-detail-modal-btn" class="p-2 rounded-full hover:bg-gray-100">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+      
+      <div id="content-detail-body" class="space-y-4">
+        <!-- 内容将通过JavaScript动态生成 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 遮罩层 -->
+  <div id="overlay" class="hidden fixed inset-0 bg-black bg-opacity-50 z-40"></div>
+
+  <script>
+    // 初始化AOS动画库
+    document.addEventListener('DOMContentLoaded', function() {
+      AOS.init({
+        duration: 800,
+        once: true
+      });
+      
+      // 设置默认配送日期为今天
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('delivery-date').value = today;
+      
+      // 初始化菜单
+      initializeMenu();
+      
+      // 初始化事件监听
+      initializeEventListeners();
+    });
+
+    // 菜单数据
+    const menuItems = [
+      {
+        id: 1,
+        name: '豪华汉堡套餐',
+        category: 'burger',
+        price: 29.9,
+        image: 'https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/2f68ebe220ee45c9b68b749951e04932~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260215173934D604922F40BE6E3E257E&rrcfp=f06b921b&x-expires=1773740444&x-signature=S4pn80M8G6U%2BBPFn0tzvyjp3OP0%3D',
+        description: '双层牛肉汉堡搭配金黄薯条和冰爽可乐',
+        rating: 4.8,
+        reviewCount: 125
+      },
+      {
+        id: 2,
+        name: '鸡肉汉堡套餐',
+        category: 'burger',
+        price: 25.9,
+        image: 'https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/beec9f58fa1a4427aed8e09619fae924~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260215173934D604922F40BE6E3E257E&rrcfp=f06b921b&x-expires=1773740444&x-signature=blWAQ8P%2BhFhuXDttmEPllfkSOFg%3D',
+        description: '香脆鸡肉汉堡搭配鸡块和冰爽可乐',
+        rating: 4.5,
+        reviewCount: 98
+      },
+      {
+        id: 3,
+        name: '经典汉堡套餐',
+        category: 'burger',
+        price: 39.9,
+        image: 'https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/fe3eb32dee424089851e662bc44fc3a6~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260215173934D604922F40BE6E3E257E&rrcfp=f06b921b&x-expires=1773740445&x-signature=2d0og4LeDobMgiLPqFNK2ElOtTY%3D',
+        description: '经典牛肉汉堡搭配鸡块和冰爽可乐',
+        rating: 4.6,
+        reviewCount: 156
+      },
+      {
+        id: 4,
+        name: '水果披萨',
+        category: 'pizza',
+        price: 49.9,
+        image: 'https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/9e362bf5e5114510a3e20e60b74f9de6~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260215173934D604922F40BE6E3E257E&rrcfp=f06b921b&x-expires=1773740444&x-signature=ptz%2FuNbMEaj%2FJ%2BJo7AchvvSKwkg%3D',
+        description: '清晰水果披萨，9英寸',
+        rating: 4.3,
+        reviewCount: 87
+      },
+      {
+        id: 5,
+        name: '培根香肠披萨',
+        category: 'pizza',
+        price: 45.9,
+        image: 'https://p6-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/d082843befc846f2b7998c005e53d8ba~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260215173934D604922F40BE6E3E257E&rrcfp=f06b921b&x-expires=1773740461&x-signature=OHfyfqFM7GqHihAN0bqf24IFd%2B4%3D',
+        description: '经典培根香肠披萨，9英寸',
+        rating: 4.7,
+        reviewCount: 112
+      },
+      {
+        id: 6,
+        name: '芝士薯条',
+        category: 'snack',
+        price: 12.9,
+        image: 'https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/29c36679b7f64f7e85c42dc742a80112~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260215173934D604922F40BE6E3E257E&rrcfp=f06b921b&x-expires=1773740461&x-signature=rUxKwTVpWH1ofY%2FQOxk5NFHvV3Y%3D',
+        description: '金黄薯条淋上香浓芝士酱',
+        rating: 4.9,
+        reviewCount: 203
+      },
+      {
+        id: 7,
+        name: '蔓越莓巧克力饼干',
+        category: 'snack',
+        price: 15.9,
+        image: 'https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/19ea6959f9f748448ce98893b7415352~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260215173934D604922F40BE6E3E257E&rrcfp=f06b921b&x-expires=1773740461&x-signature=mrU6DavdKvL05tu5%2F8ng7Z4uwmo%3D',
+        description: '蔓越莓，巧克力，4块',
+        rating: 4.4,
+        reviewCount: 76
+      },
+      {
+        id: 8,
+        name: '果仁麦片酸奶杯',
+        category: 'snack',
+        price: 19.9,
+        image: 'https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/e6ad523886c74eb5ba0b1601f595fcbe~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260215173934D604922F40BE6E3E257E&rrcfp=f06b921b&x-expires=1773740512&x-signature=FKZo2vp8gALBHPgt0NyRchpKnME%3D',
+        description: '低卡，酸奶杯',
+        rating: 4.2,
+        reviewCount: 64
+      },
+      {
+        id: 9,
+        name: '青柠特饮',
+        category: 'drink',
+        price: 8.9,
+        image: 'https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/5254825b69fb4213b9480006ddf17a06~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260215173934D604922F40BE6E3E257E&rrcfp=f06b921b&x-expires=1773740460&x-signature=5%2BQA7Ds1iIYJSkDEa7%2BgiR6mrIA%3D',
+        description: '清新青柠特饮',
+        rating: 4.6,
+        reviewCount: 92
+      },
+      {
+        id: 10,
+        name: '草莓奶昔',
+        category: 'drink',
+        price: 12.9,
+        image: 'https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/bc114f5e1a3046bcbb9b6df647db10cf~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260215173934D604922F40BE6E3E257E&rrcfp=f06b921b&x-expires=1773740512&x-signature=uLAyxJYmsmHp%2FXywCvQeC8stJ2k%3D',
+        description: '香甜草莓奶昔',
+        rating: 4.8,
+        reviewCount: 145
+      },
+      {
+        id: 11,
+        name: '卡布奇诺',
+        category: 'drink',
+        price: 6.9,
+        image: 'https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/c9c8fe851d2a4130b30df7d73af52186~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260215173934D604922F40BE6E3E257E&rrcfp=f06b921b&x-expires=1773740511&x-signature=h1CpnThWt3LZzJa6AP3auhL%2FXkI%3D',
+        description: '可选全脂牛奶，脱脂牛奶',
+        rating: 4.5,
+        reviewCount: 89
+      },
+      {
+        id: 12,
+        name: '菠萝汁',
+        category: 'drink',
+        price: 5.9,
+        image: 'https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/785569205af84912a777fc2a3afdd08e~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260215173934D604922F40BE6E3E257E&rrcfp=f06b921b&x-expires=1773740512&x-signature=8XLmLaDy95JzcFcfKMTi%2BPqfcDE%3D',
+        description: '菠萝，百香果，梨',
+        rating: 4.3,
+        reviewCount: 78
+      }
+    ];
+
+    // 购物车数据
+    let cart = [];
+    const deliveryThreshold = 50; // 免配送费阈值
+    const deliveryFee = 8; // 配送费
+    
+    // 模拟用户数据库
+    let users = [
+      { phone: '19547116652', password: '123456' }
+    ];
+
+    // 初始化菜单
+    function initializeMenu() {
+      const menuContainer = document.getElementById('menu-container');
+      menuContainer.innerHTML = '';
+      
+      menuItems.forEach(item => {
+        const menuItem = createMenuItem(item);
+        menuContainer.appendChild(menuItem);
+      });
+    }
+
+    // 创建菜单项
+    function createMenuItem(item) {
+      const menuItem = document.createElement('div');
+      menuItem.className = `menu-item card-hover bg-white rounded-xl shadow overflow-hidden ${item.category}`;
+      menuItem.setAttribute('data-category', item.category);
+      menuItem.setAttribute('data-aos', 'fade-up');
+      
+      // 创建星级评分HTML
+      function createRatingStars(rating) {
+        const fullStars = Math.floor(rating);
+        const halfStar = rating % 1 >= 0.5;
+        const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+        
+        let starsHTML = '';
+        
+        // 添加全星
+        for (let i = 0; i < fullStars; i++) {
+          starsHTML += '<i class="fa fa-star text-yellow-400"></i>';
+        }
+        
+        // 添加半星
+        if (halfStar) {
+          starsHTML += '<i class="fa fa-star-half-o text-yellow-400"></i>';
+        }
+        
+        // 添加空星
+        for (let i = 0; i < emptyStars; i++) {
+          starsHTML += '<i class="fa fa-star-o text-yellow-400"></i>';
+        }
+        
+        return starsHTML;
+      }
+      
+      const ratingHTML = createRatingStars(item.rating);
+      
+      menuItem.innerHTML = `
+        <div class="relative">
+          <img src="${item.image}" alt="${item.name}" class="w-full h-48 object-cover">
+          <span class="absolute top-2 right-2 bg-primary text-white text-sm px-2 py-1 rounded-full">
+            ¥${item.price.toFixed(2)}
+          </span>
+          <div class="absolute bottom-2 left-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded-full flex items-center">
+            <span class="mr-1">${item.rating.toFixed(1)}</span>
+            <i class="fa fa-star text-yellow-400"></i>
+          </div>
+        </div>
+        <div class="p-4">
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="text-lg font-semibold">${item.name}</h3>
+            <div class="flex items-center text-sm">
+              <div class="flex mr-1">
+                ${ratingHTML}
+              </div>
+              <span class="text-gray-500">(${item.reviewCount})</span>
+            </div>
+          </div>
+          <p class="text-gray-600 text-sm mb-4">${item.description}</p>
+          <button class="add-to-cart-btn btn-primary w-full" data-id="${item.id}">
+            <i class="fa fa-plus mr-1"></i> 加入购物车
+          </button>
+        </div>
+      `;
+      
+      return menuItem;
+    }
+
+    // 初始化事件监听
+    function initializeEventListeners() {
+      // 分类按钮点击事件
+      document.querySelectorAll('.category-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          // 移除所有按钮的active状态
+          document.querySelectorAll('.category-btn').forEach(b => {
+            b.classList.remove('active', 'bg-primary', 'text-white');
+            b.classList.add('bg-gray-200');
+          });
+          
+          // 添加当前按钮的active状态
+          this.classList.add('active', 'bg-primary', 'text-white');
+          this.classList.remove('bg-gray-200');
+          
+          // 筛选菜单
+          const category = this.getAttribute('data-category');
+          filterMenu(category);
+        });
+      });
+      
+      // 加入购物车按钮点击事件
+      document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('add-to-cart-btn') || e.target.parentElement.classList.contains('add-to-cart-btn')) {
+          const btn = e.target.classList.contains('add-to-cart-btn') ? e.target : e.target.parentElement;
+          const itemId = parseInt(btn.getAttribute('data-id'));
+          addToCart(itemId);
+        }
+      });
+      
+      // 购物车按钮点击事件
+      document.getElementById('cart-button').addEventListener('click', function() {
+        openCart();
+      });
+      
+      // 关闭购物车按钮点击事件
+      document.getElementById('close-cart-btn').addEventListener('click', function() {
+        closeCart();
+      });
+      
+      // 开始购物按钮点击事件
+      document.getElementById('start-shopping-btn').addEventListener('click', function() {
+        closeCart();
+      });
+      
+      // 去结算按钮点击事件
+      document.getElementById('checkout-btn').addEventListener('click', function() {
+        closeCart();
+        document.getElementById('checkout-section').classList.remove('hidden');
+        // 滚动到结算区域
+        document.getElementById('checkout-section').scrollIntoView({ behavior: 'smooth' });
+      });
+      
+      // 确认订单按钮点击事件
+      document.getElementById('confirm-order-btn').addEventListener('click', function() {
+        // 简单表单验证
+        const name = document.getElementById('recipient-name').value;
+        const phone = document.getElementById('recipient-phone').value;
+        const address = document.getElementById('recipient-address').value;
+        const time = document.getElementById('delivery-time').value;
+        
+        if (!name || !phone || !address || !time) {
+          alert('请填写完整的订单信息');
+          return;
+        }
+        
+        // 显示订单确认倒计时
+        document.getElementById('countdown-section').classList.remove('hidden');
+        startCountdown();
+      });
+      
+      // 取消订单按钮点击事件
+      document.getElementById('cancel-order-btn').addEventListener('click', function() {
+        document.getElementById('countdown-section').classList.add('hidden');
+        resetCountdown();
+      });
+      
+      // 查看订单按钮点击事件
+      document.getElementById('view-order-btn').addEventListener('click', function() {
+        document.getElementById('countdown-section').classList.add('hidden');
+        resetCountdown();
+        showOrderDetail();
+      });
+      
+      // 关闭订单详情按钮点击事件
+      document.getElementById('close-order-detail-btn').addEventListener('click', function() {
+        document.getElementById('order-detail-modal').classList.add('hidden');
+      });
+      
+      // 联系客服按钮点击事件
+      document.getElementById('contact-service-btn').addEventListener('click', function() {
+        alert('客服电话：400-888-8888');
+      });
+      
+      // 追踪订单按钮点击事件
+      document.getElementById('track-order-btn').addEventListener('click', function() {
+        alert('订单追踪功能正在开发中，敬请期待！');
+      });
+      
+      // 遮罩层点击事件
+      document.getElementById('overlay').addEventListener('click', function() {
+        closeCart();
+        document.getElementById('user-drawer').classList.remove('open');
+      });
+      
+      // 用户按钮点击事件
+      document.getElementById('user-button').addEventListener('click', function() {
+        document.getElementById('user-drawer').classList.add('open');
+        document.getElementById('overlay').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      });
+      
+      // 关闭用户中心按钮点击事件
+      document.getElementById('close-user-btn').addEventListener('click', function() {
+        document.getElementById('user-drawer').classList.remove('open');
+        document.getElementById('overlay').classList.add('hidden');
+        document.body.style.overflow = '';
+      });
+      
+      // 登录按钮点击事件
+      document.getElementById('login-btn').addEventListener('click', function() {
+        document.getElementById('login-modal').classList.remove('hidden');
+      });
+      
+      // 关闭登录弹窗按钮点击事件
+      document.getElementById('close-login-modal-btn').addEventListener('click', function() {
+        document.getElementById('login-modal').classList.add('hidden');
+      });
+      
+      // 登录按钮点击事件
+      document.getElementById('do-login-btn').addEventListener('click', function() {
+        const phone = document.getElementById('login-phone').value;
+        const password = document.getElementById('login-password').value;
+        
+        if (!phone || !password) {
+          alert('请输入手机号和密码');
+          return;
+        }
+        
+        // 从用户数据库中查找用户
+        const user = users.find(user => user.phone === phone && user.password === password);
+        
+        if (user) {
+          document.getElementById('login-modal').classList.add('hidden');
+          document.getElementById('user-not-logged-in').classList.add('hidden');
+          document.getElementById('user-logged-in').classList.remove('hidden');
+          document.getElementById('user-phone').textContent = phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2');
+          alert('登录成功！');
+        } else {
+          alert('手机号或密码错误');
+        }
+      });
+      
+      // 注册按钮点击事件
+      document.getElementById('do-register-btn').addEventListener('click', function() {
+        const phone = document.getElementById('login-phone').value;
+        const password = document.getElementById('login-password').value;
+        
+        if (!phone || !password) {
+          alert('请输入手机号和密码');
+          return;
+        }
+        
+        // 简单的注册验证
+        if (phone.length !== 11) {
+          alert('请输入正确的手机号');
+          return;
+        }
+        
+        // 检查用户是否已存在
+        if (users.some(user => user.phone === phone)) {
+          alert('该手机号已被注册');
+          return;
+        }
+        
+        // 将新用户添加到数据库
+        users.push({ phone, password });
+        alert('注册成功！请登录');
+      });
+      
+      // 修改头像按钮点击事件
+      document.getElementById('change-avatar-btn').addEventListener('click', function() {
+        document.getElementById('avatar-input').click();
+      });
+      
+      // 头像输入框变化事件
+      document.getElementById('avatar-input').addEventListener('change', function(e) {
+        if (e.target.files && e.target.files[0]) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            document.getElementById('user-avatar').src = e.target.result;
+          }
+          reader.readAsDataURL(e.target.files[0]);
+        }
+      });
+      
+      // 修改昵称按钮点击事件
+      document.getElementById('change-nickname-btn').addEventListener('click', function() {
+        document.getElementById('new-nickname').value = document.getElementById('user-nickname').textContent;
+        document.getElementById('change-nickname-modal').classList.remove('hidden');
+      });
+      
+      // 关闭修改昵称弹窗按钮点击事件
+      document.getElementById('close-change-nickname-modal-btn').addEventListener('click', function() {
+        document.getElementById('change-nickname-modal').classList.add('hidden');
+      });
+      
+      // 确认修改昵称按钮点击事件
+      document.getElementById('confirm-change-nickname-btn').addEventListener('click', function() {
+        const newNickname = document.getElementById('new-nickname').value;
+        
+        if (!newNickname) {
+          alert('请输入新昵称');
+          return;
+        }
+        
+        document.getElementById('user-nickname').textContent = newNickname;
+        document.getElementById('change-nickname-modal').classList.add('hidden');
+        alert('昵称修改成功！');
+      });
+      
+      // 退出登录按钮点击事件
+      document.getElementById('logout-btn').addEventListener('click', function() {
+        document.getElementById('user-logged-in').classList.add('hidden');
+        document.getElementById('user-not-logged-in').classList.remove('hidden');
+        alert('已退出登录');
+      });
+      
+      // 我的订单按钮点击事件
+      document.getElementById('my-orders-btn').addEventListener('click', function() {
+        document.getElementById('content-detail-title').textContent = '我的订单';
+        
+        let ordersHTML = '';
+        if (cart.length === 0) {
+          ordersHTML = '<p class="text-center text-gray-500">您还没有订单</p>';
+        } else {
+          ordersHTML = `
+            <div class="bg-light rounded-lg p-4">
+              <h3 class="font-semibold mb-2">待确认订单</h3>
+              <div class="space-y-3">
+          `;
+          cart.forEach(item => {
+            ordersHTML += `
+              <div class="flex items-center justify-between border-b pb-2">
+                <div class="flex items-center">
+                  <img src="${item.image}" alt="${item.name}" class="w-10 h-10 object-cover rounded-lg mr-3">
+                  <div>
+                    <p class="font-medium">${item.name}</p>
+                    <p class="text-sm text-gray-500">¥${item.price.toFixed(2)} × ${item.quantity}</p>
+                  </div>
+                </div>
+                <span>¥${(item.price * item.quantity).toFixed(2)}</span>
+              </div>
+            `;
+          });
+          ordersHTML += `
+              </div>
+            </div>
+          `;
+        }
+        
+        document.getElementById('content-detail-body').innerHTML = ordersHTML;
+        document.getElementById('content-detail-modal').classList.remove('hidden');
+      });
+      
+      // 我的收藏按钮点击事件
+      document.getElementById('my-favorites-btn').addEventListener('click', function() {
+        document.getElementById('content-detail-title').textContent = '我的收藏';
+        
+        const favorites = menuItems.filter(item => item.rating >= 4.7);
+        let favoritesHTML = '';
+        
+        if (favorites.length === 0) {
+          favoritesHTML = '<p class="text-center text-gray-500">您还没有收藏商品</p>';
+        } else {
+          favoritesHTML = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">';
+          favorites.forEach(item => {
+            favoritesHTML += `
+              <div class="bg-light rounded-lg overflow-hidden">
+                <img src="${item.image}" alt="${item.name}" class="w-full h-32 object-cover">
+                <div class="p-3">
+                  <h4 class="font-semibold">${item.name}</h4>
+                  <p class="text-sm text-gray-600">${item.description}</p>
+                  <div class="flex justify-between items-center mt-2">
+                    <span class="text-primary font-bold">¥${item.price.toFixed(2)}</span>
+                    <button class="add-to-cart-btn btn-primary text-sm" data-id="${item.id}">加入购物车</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          });
+          favoritesHTML += '</div>';
+        }
+        
+        document.getElementById('content-detail-body').innerHTML = favoritesHTML;
+        document.getElementById('content-detail-modal').classList.remove('hidden');
+      });
+      
+      // 收货地址按钮点击事件
+      document.getElementById('my-addresses-btn').addEventListener('click', function() {
+        document.getElementById('content-detail-title').textContent = '收货地址';
+        
+        const addresses = [
+          { name: '张三', phone: '19547116652', address: '许昌市乖乖社区海棠北路032号', isDefault: true },
+          { name: '李四', phone: '13800138000', address: '北京市朝阳区某某路123号', isDefault: false }
+        ];
+        
+        let addressesHTML = '';
+        addresses.forEach((addr, index) => {
+          addressesHTML += `
+            <div class="bg-light rounded-lg p-4 relative">
+              ${addr.isDefault ? '<span class="absolute top-2 right-2 bg-primary text-white text-xs px-2 py-1 rounded-full">默认</span>' : ''}
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="font-semibold">${addr.name} <span class="text-gray-500">${addr.phone}</span></p>
+                  <p class="text-gray-600 mt-1">${addr.address}</p>
+                </div>
+                <div>
+                  <button class="text-primary hover:text-secondary mr-2"><i class="fa fa-pencil"></i></button>
+                  <button class="text-gray-500 hover:text-red-500"><i class="fa fa-trash"></i></button>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+        addressesHTML += '<button class="w-full btn-secondary mt-4">添加新地址</button>';
+        
+        document.getElementById('content-detail-body').innerHTML = addressesHTML;
+        document.getElementById('content-detail-modal').classList.remove('hidden');
+      });
+      
+      // 设置按钮点击事件
+      document.getElementById('my-settings-btn').addEventListener('click', function() {
+        document.getElementById('content-detail-title').textContent = '设置';
+        
+        const settingsHTML = `
+          <div class="space-y-4">
+            <div class="flex justify-between items-center p-3 bg-light rounded-lg">
+              <span>消息通知</span>
+              <label class="switch">
+                <input type="checkbox" id="notification-toggle" ${localStorage.getItem('notificationEnabled') !== 'false' ? 'checked' : ''}>
+                <span class="slider round"></span>
+              </label>
+            </div>
+            <div class="flex justify-between items-center p-3 bg-light rounded-lg">
+              <span>深色模式</span>
+              <label class="switch">
+                <input type="checkbox" id="dark-mode-toggle" ${localStorage.getItem('darkModeEnabled') === 'true' ? 'checked' : ''}>
+                <span class="slider round"></span>
+              </label>
+            </div>
+            <div class="flex justify-between items-center p-3 bg-light rounded-lg">
+              <span>清除缓存</span>
+              <button id="clear-cache-btn" class="text-primary">清除</button>
+            </div>
+            <button id="about-us-btn" class="w-full flex justify-between items-center p-3 bg-light rounded-lg">
+              <span>关于我们</span>
+              <i class="fa fa-angle-right text-gray-400"></i>
+            </button>
+          </div>
+        `;
+        
+        document.getElementById('content-detail-body').innerHTML = settingsHTML;
+        document.getElementById('content-detail-modal').classList.remove('hidden');
+        
+        // 重新初始化事件监听
+        initializeSettingsEventListeners();
+      });
+
+      // 初始化设置页面事件监听
+      function initializeSettingsEventListeners() {
+        // 消息通知开关
+        const notificationToggle = document.getElementById('notification-toggle');
+        if (notificationToggle) {
+          notificationToggle.addEventListener('change', function() {
+            localStorage.setItem('notificationEnabled', this.checked);
+            alert('消息通知已' + (this.checked ? '开启' : '关闭'));
+          });
+        }
+
+        // 深色模式开关
+        const darkModeToggle = document.getElementById('dark-mode-toggle');
+        if (darkModeToggle) {
+          darkModeToggle.addEventListener('change', function() {
+            localStorage.setItem('darkModeEnabled', this.checked);
+            document.body.classList.toggle('dark-mode', this.checked);
+            alert('深色模式已' + (this.checked ? '开启' : '关闭'));
+          });
+        }
+
+        // 清除缓存按钮
+        const clearCacheBtn = document.getElementById('clear-cache-btn');
+        if (clearCacheBtn) {
+          clearCacheBtn.addEventListener('click', function() {
+            if (confirm('确定要清除缓存吗？')) {
+              // 模拟清除缓存
+              setTimeout(() => {
+                alert('缓存已清除');
+              }, 500);
+            }
+          });
+        }
+
+        // 关于我们按钮
+        const aboutUsBtn = document.getElementById('about-us-btn');
+        if (aboutUsBtn) {
+          aboutUsBtn.addEventListener('click', function() {
+            document.getElementById('content-detail-title').textContent = '关于我们';
+            const aboutUsHTML = `
+              <div class="text-center space-y-4">
+                <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/2f68ebe220ee45c9b68b749951e04932~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260215173934D604922F40BE6E3E257E&rrcfp=f06b921b&x-expires=1773740444&x-signature=S4pn80M8G6U%2BBPFn0tzvyjp3OP0%3D" alt="Logo" class="w-24 h-24 rounded-full mx-auto">
+                <h3 class="text-xl font-bold">乖乖汉堡快餐店</h3>
+                <p class="text-gray-600">版本 1.0.0</p>
+                <p class="text-gray-600">乖乖汉堡快餐店致力于提供高品质的汉堡和快餐食品，新鲜食材，现点现做，30分钟内送达您的手中。</p>
+                <div class="flex justify-center space-x-4 mt-4">
+                  <a href="#" class="text-primary hover:text-secondary"><i class="fa fa-weixin text-2xl"></i></a>
+                  <a href="#" class="text-primary hover:text-secondary"><i class="fa fa-weibo text-2xl"></i></a>
+                  <a href="#" class="text-primary hover:text-secondary"><i class="fa fa-qq text-2xl"></i></a>
+                </div>
+              </div>
+            `;
+            document.getElementById('content-detail-body').innerHTML = aboutUsHTML;
+          });
+        }
+      }
+      
+      // 关闭内容详情弹窗按钮点击事件
+      document.getElementById('close-content-detail-modal-btn').addEventListener('click', function() {
+        document.getElementById('content-detail-modal').classList.add('hidden');
+      });
+
+      // 初始化深色模式
+      if (localStorage.getItem('darkModeEnabled') === 'true') {
+        document.body.classList.add('dark-mode');
+      }
+      
+      // 快速链接点击事件
+      document.getElementById('link-home').addEventListener('click', function(e) {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      
+      document.getElementById('link-menu').addEventListener('click', function(e) {
+        e.preventDefault();
+        const menuSection = document.querySelector('.category-btn').parentElement.parentElement;
+        menuSection.scrollIntoView({ behavior: 'smooth' });
+      });
+      
+      document.getElementById('link-offers').addEventListener('click', function(e) {
+        e.preventDefault();
+        alert('优惠活动：\n1. 周一至周五，午餐时段（11:00-14:00），所有套餐八折优惠！\n2. 周末家庭套餐，买二送一！\n3. 新用户注册，立送20元优惠券！');
+      });
+      
+      document.getElementById('link-about').addEventListener('click', function(e) {
+        e.preventDefault();
+        const aboutSection = document.querySelector('footer h3:first-of-type').parentElement;
+        aboutSection.scrollIntoView({ behavior: 'smooth' });
+      });
+      
+      document.getElementById('link-contact').addEventListener('click', function(e) {
+        e.preventDefault();
+        window.open('about:blank', '_blank', 'width=300,height=200').document.write('<p style="text-align: center; margin-top: 50px; font-size: 18px;">联系方式<br>19547116652</p>');
+      });
+    }
+
+    // 筛选菜单
+    function filterMenu(category) {
+      const menuItems = document.querySelectorAll('.menu-item');
+      
+      menuItems.forEach(item => {
+        if (category === 'all' || item.getAttribute('data-category') === category) {
+          item.style.display = 'block';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    }
+
+    // 添加到购物车
+    function addToCart(itemId) {
+      const item = menuItems.find(item => item.id === itemId);
+      
+      if (item) {
+        // 检查购物车中是否已有该商品
+        const existingItem = cart.find(cartItem => cartItem.id === itemId);
+        
+        if (existingItem) {
+          existingItem.quantity += 1;
+        } else {
+          cart.push({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            image: item.image,
+            quantity: 1
+          });
+        }
+        
+        // 更新购物车UI
+        updateCartUI();
+        
+        // 显示添加成功动画
+        showAddToCartAnimation(itemId);
+      }
+    }
+
+    // 从购物车移除商品
+    function removeFromCart(itemId) {
+      const index = cart.findIndex(item => item.id === itemId);
+      
+      if (index !== -1) {
+        cart.splice(index, 1);
+        updateCartUI();
+      }
+    }
+
+    // 更新商品数量
+    function updateQuantity(itemId, newQuantity) {
+      if (newQuantity < 1) return;
+      
+      const item = cart.find(item => item.id === itemId);
+      
+      if (item) {
+        item.quantity = newQuantity;
+        updateCartUI();
+      }
+    }
+
+    // 更新购物车UI
+    function updateCartUI() {
+      const cartList = document.getElementById('cart-list');
+      const emptyCart = document.getElementById('empty-cart');
+      const cartSummary = document.getElementById('cart-summary');
+      const cartCount = document.getElementById('cart-count');
+      const subtotalElement = document.getElementById('subtotal');
+      const deliveryFeeElement = document.getElementById('delivery-fee');
+      const totalElement = document.getElementById('total');
+      
+      // 更新购物车数量
+      const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+      cartCount.textContent = totalItems;
+      
+      // 显示或隐藏空购物车提示
+      if (cart.length === 0) {
+        cartList.classList.add('hidden');
+        emptyCart.classList.remove('hidden');
+        cartSummary.classList.add('hidden');
+        return;
+      } else {
+        cartList.classList.remove('hidden');
+        emptyCart.classList.add('hidden');
+        cartSummary.classList.remove('hidden');
+      }
+      
+      // 更新购物车商品列表
+      cartList.innerHTML = '';
+      
+      cart.forEach(item => {
+        const cartItem = document.createElement('div');
+        cartItem.className = 'flex items-center border-b pb-4';
+        
+        cartItem.innerHTML = `
+          <img src="${item.image}" alt="${item.name}" class="w-16 h-16 object-cover rounded-lg mr-4">
+          <div class="flex-1">
+            <h4 class="font-medium">${item.name}</h4>
+            <p class="text-primary">¥${item.price.toFixed(2)}</p>
+            <div class="flex items-center mt-2">
+              <button class="decrease-quantity px-2 py-1 border rounded-l" data-id="${item.id}">-</button>
+              <span class="px-3 py-1 border-t border-b">${item.quantity}</span>
+              <button class="increase-quantity px-2 py-1 border rounded-r" data-id="${item.id}">+</button>
+            </div>
+          </div>
+          <button class="remove-item ml-2 text-gray-400 hover:text-red-500" data-id="${item.id}">
+            <i class="fa fa-trash"></i>
+          </button>
+        `;
+        
+        cartList.appendChild(cartItem);
+      });
+      
+      // 添加数量调整按钮事件监听
+      document.querySelectorAll('.decrease-quantity').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const itemId = parseInt(this.getAttribute('data-id'));
+          const item = cart.find(item => item.id === itemId);
+          
+          if (item && item.quantity > 1) {
+            updateQuantity(itemId, item.quantity - 1);
+          } else if (item && item.quantity === 1) {
+            removeFromCart(itemId);
+          }
+        });
+      });
+      
+      document.querySelectorAll('.increase-quantity').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const itemId = parseInt(this.getAttribute('data-id'));
+          const item = cart.find(item => item.id === itemId);
+          
+          if (item) {
+            updateQuantity(itemId, item.quantity + 1);
+          }
+        });
+      });
+      
+      document.querySelectorAll('.remove-item').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const itemId = parseInt(this.getAttribute('data-id'));
+          removeFromCart(itemId);
+        });
+      });
+      
+      // 计算金额
+      const subtotal = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+      const fee = subtotal >= deliveryThreshold ? 0 : deliveryFee;
+      const total = subtotal + fee;
+      
+      // 更新金额显示
+      subtotalElement.textContent = `¥${subtotal.toFixed(2)}`;
+      deliveryFeeElement.textContent = `¥${fee.toFixed(2)}`;
+      totalElement.textContent = `¥${total.toFixed(2)}`;
+    }
+
+    // 显示添加到购物车动画
+    function showAddToCartAnimation(itemId) {
+      const btn = document.querySelector(`.add-to-cart-btn[data-id="${itemId}"]`);
+      
+      if (btn) {
+        btn.innerHTML = '<i class="fa fa-check mr-1"></i> 已添加';
+        btn.classList.add('bg-green-500');
+        
+        setTimeout(() => {
+          btn.innerHTML = '<i class="fa fa-plus mr-1"></i> 加入购物车';
+          btn.classList.remove('bg-green-500');
+        }, 1500);
+      }
+    }
+
+    // 打开购物车
+    function openCart() {
+      document.getElementById('cart-drawer').classList.add('open');
+      document.getElementById('overlay').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    // 关闭购物车
+    function closeCart() {
+      document.getElementById('cart-drawer').classList.remove('open');
+      document.getElementById('overlay').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    // 订单确认倒计时
+    let countdownInterval;
+    let countdownSeconds = 900; // 15分钟
+
+    // 开始倒计时
+    function startCountdown() {
+      const timerElement = document.getElementById('countdown-timer');
+      const progressElement = document.getElementById('countdown-progress');
+      const initialSeconds = countdownSeconds;
+      
+      updateCountdownDisplay();
+      
+      countdownInterval = setInterval(() => {
+        countdownSeconds--;
+        
+        if (countdownSeconds <= 0) {
+          clearInterval(countdownInterval);
+          alert('订单已自动确认！');
+          document.getElementById('countdown-section').classList.add('hidden');
+          resetCountdown();
+          return;
+        }
+        
+        updateCountdownDisplay();
+        
+        // 更新进度条
+        const progress = (countdownSeconds / initialSeconds) * 100;
+        progressElement.style.width = `${progress}%`;
+      }, 1000);
+      
+      function updateCountdownDisplay() {
+        const minutes = Math.floor(countdownSeconds / 60);
+        const seconds = countdownSeconds % 60;
+        timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      }
+    }
+
+    // 重置倒计时
+    function resetCountdown() {
+      clearInterval(countdownInterval);
+      countdownSeconds = 900; // 重置为15分钟
+      document.getElementById('countdown-progress').style.width = '100%';
+    }
+    
+    // 显示订单详情
+    function showOrderDetail() {
+      // 获取订单信息
+      const name = document.getElementById('recipient-name').value;
+      const phone = document.getElementById('recipient-phone').value;
+      const address = document.getElementById('recipient-address').value;
+      const date = document.getElementById('delivery-date').value;
+      const time = document.getElementById('delivery-time').value;
+      const notes = document.getElementById('order-notes').value;
+      
+      // 格式化配送时间
+      const deliveryTime = time === 'asap' ? '尽快送达' : `${date} ${time}`;
+      
+      // 更新订单详情
+      document.getElementById('detail-recipient-name').textContent = name || '-';
+      document.getElementById('detail-recipient-phone').textContent = phone || '-';
+      document.getElementById('detail-recipient-address').textContent = address || '-';
+      document.getElementById('detail-delivery-time').textContent = deliveryTime;
+      document.getElementById('detail-order-notes').textContent = notes || '无';
+      
+      // 生成订单编号和时间
+      const now = new Date();
+      const orderNumber = 'HD' + 
+        now.getFullYear() + 
+        String(now.getMonth() + 1).padStart(2, '0') + 
+        String(now.getDate()).padStart(2, '0') + 
+        String(Math.floor(Math.random() * 1000000)).padStart(6, '0');
+      
+      const orderTime = now.getFullYear() + '-' + 
+        String(now.getMonth() + 1).padStart(2, '0') + '-' + 
+        String(now.getDate()).padStart(2, '0') + ' ' + 
+        String(now.getHours()).padStart(2, '0') + ':' + 
+        String(now.getMinutes()).padStart(2, '0') + ':' + 
+        String(now.getSeconds()).padStart(2, '0');
+      
+      document.getElementById('order-number').textContent = orderNumber;
+      document.getElementById('order-time').textContent = orderTime;
+      
+      // 更新订单商品列表
+      const orderItemsContainer = document.getElementById('detail-order-items');
+      orderItemsContainer.innerHTML = '';
+      
+      if (cart.length === 0) {
+        orderItemsContainer.innerHTML = '<p class="text-center text-gray-500">暂无商品</p>';
+      } else {
+        cart.forEach(item => {
+          const itemElement = document.createElement('div');
+          itemElement.className = 'flex items-center justify-between border-b pb-3';
+          
+          itemElement.innerHTML = `
+            <div class="flex items-center">
+              <img src="${item.image}" alt="${item.name}" class="w-12 h-12 object-cover rounded-lg mr-4">
+              <div>
+                <h4 class="font-medium">${item.name}</h4>
+                <p class="text-sm text-gray-500">¥${item.price.toFixed(2)} × ${item.quantity}</p>
+              </div>
+            </div>
+            <span class="font-semibold">¥${(item.price * item.quantity).toFixed(2)}</span>
+          `;
+          
+          orderItemsContainer.appendChild(itemElement);
+        });
+      }
+      
+      // 计算金额
+      const subtotal = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+      const fee = subtotal >= deliveryThreshold ? 0 : deliveryFee;
+      const total = subtotal + fee;
+      
+      // 更新金额显示
+      document.getElementById('detail-subtotal').textContent = `¥${subtotal.toFixed(2)}`;
+      document.getElementById('detail-delivery-fee').textContent = `¥${fee.toFixed(2)}`;
+      document.getElementById('detail-total').textContent = `¥${total.toFixed(2)}`;
+      
+      // 显示订单详情弹窗
+      document.getElementById('order-detail-modal').classList.remove('hidden');
+    }
+  </script>
+  
+  <!-- 页脚 -->
+  <footer class="bg-dark text-white py-8">
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <!-- 关于我们 -->
+        <div data-aos="fade-up">
+          <h3 class="text-lg font-semibold mb-4">关于我们</h3>
+          <p class="text-gray-400 mb-4">乖乖汉堡快餐店致力于提供高品质的汉堡和快餐食品，新鲜食材，现点现做，30分钟内送达您的手中。</p>
+          <div class="flex space-x-4">
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">
+              <i class="fa fa-facebook"></i>
+            </a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">
+              <i class="fa fa-twitter"></i>
+            </a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">
+              <i class="fa fa-instagram"></i>
+            </a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">
+              <i class="fa fa-weixin"></i>
+            </a>
+          </div>
+        </div>
+        
+        <!-- 快速链接 -->
+        <div data-aos="fade-up" data-aos-delay="100">
+          <h3 class="text-lg font-semibold mb-4">快速链接</h3>
+          <ul class="space-y-2">
+            <li><a href="#" id="link-home" class="text-gray-400 hover:text-white transition-colors">首页</a></li>
+            <li><a href="#" id="link-menu" class="text-gray-400 hover:text-white transition-colors">菜单</a></li>
+            <li><a href="#" id="link-offers" class="text-gray-400 hover:text-white transition-colors">优惠活动</a></li>
+            <li><a href="#" id="link-about" class="text-gray-400 hover:text-white transition-colors">关于我们</a></li>
+            <li><a href="#" id="link-contact" class="text-gray-400 hover:text-white transition-colors">联系我们</a></li>
+          </ul>
+        </div>
+        
+        <!-- 联系方式 -->
+        <div data-aos="fade-up" data-aos-delay="200">
+          <h3 class="text-lg font-semibold mb-4">联系方式</h3>
+          <ul class="space-y-2">
+            <li class="flex items-start">
+              <i class="fa fa-map-marker text-gray-400 mt-1 mr-2"></i>
+              <span class="text-gray-400">许昌市乖乖社区海棠北路032号</span>
+            </li>
+            <li class="flex items-center">
+              <i class="fa fa-phone text-gray-400 mr-2"></i>
+              <span class="text-gray-400">19547116652</span>
+            </li>
+            <li class="flex items-center">
+              <i class="fa fa-envelope text-gray-400 mr-2"></i>
+              <span class="text-gray-400">daiboyu0214gg@163.com
+</span>
+            </li>
+          </ul>
+        </div>
+        
+        <!-- 营业时间 -->
+        <div data-aos="fade-up" data-aos-delay="300">
+          <h3 class="text-lg font-semibold mb-4">营业时间</h3>
+          <ul class="space-y-2">
+            <li class="flex justify-between">
+              <span class="text-gray-400">周一至周五</span>
+              <span class="text-gray-400">10:00 - 22:00</span>
+            </li>
+            <li class="flex justify-between">
+              <span class="text-gray-400">周六至周日</span>
+              <span class="text-gray-400">09:00 - 23:00</span>
+            </li>
+            <li class="flex justify-between">
+              <span class="text-gray-400">节假日</span>
+              <span class="text-gray-400">09:00 - 23:00</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="border-t border-gray-700 mt-8 pt-6 text-center">
+        <p class="text-gray-400">© 2026 乖乖汉堡快餐店. 保留所有权利.</p>
+      </div>
+    </div>
+  </footer>
+
+</body></html>
